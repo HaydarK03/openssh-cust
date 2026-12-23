@@ -92,6 +92,7 @@ b2sums=('be4ecff2d1b72c7836a7e324b4eb68edcd0bfb4d83b8969fed97ba437c3c72df97c44db
 validpgpkeys=('7168B983815A5EEF59A4ADFD2A3F414E736060BA')  # Damien Miller <djm@mindrot.org>
 
 prepare() {
+  echo "preparing $pkgname"
   # hentikan build jika sshd_config kustom tidak memuat folder drop-in
   if ! grep -qE '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/\*\.conf' sshd_config; then
     echo 'sshd_config harus berisi: Include /etc/ssh/sshd_config.d/*.conf' >&2
@@ -123,6 +124,7 @@ prepare() {
 }
 
 build() {
+  echo "building $pkgname"
   local configure_options=(
     --disable-lastlog
     --disable-strip
@@ -149,11 +151,13 @@ build() {
 }
 
 check() {
+  echo "running tests"
   # NOTE: make t-exec does not work in our build environment
   make file-tests interop-tests unit -C $pkgname-$pkgver
 }
 
 package() {
+  echo "installing $pkgname"
   depends+=(
     krb5 libkrb5.so libgssapi_krb5.so
     libedit libedit.so
@@ -166,7 +170,7 @@ package() {
   cd $pkgname-$pkgver
 
   make DESTDIR="$pkgdir" install
-
+  echo "installing configuration files"
   install -vDm 644 ../sshd_config "$pkgdir/etc/ssh/sshd_config"
 
   install -vDm 644 ../99-archlinux.conf -t "$pkgdir/etc/ssh/sshd_config.d/"
