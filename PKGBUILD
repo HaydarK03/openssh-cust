@@ -167,7 +167,6 @@ package() {
 
   make DESTDIR="$pkgdir" install
 
-  # timpa sshd_config bawaan dengan versi kustom
   install -vDm 644 ../sshd_config "$pkgdir/etc/ssh/sshd_config"
 
   install -vDm 644 ../99-archlinux.conf -t "$pkgdir/etc/ssh/sshd_config.d/"
